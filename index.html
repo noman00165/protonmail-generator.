@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#11121b">
+  <title>Protonmail Dot Generator</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 16px 40px;
+      background: #11121b; color: #e9e9f1;
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    .credit {
+      color: #f05b70; font-size: clamp(25px, 6vw, 42px);
+      line-height: 1.35; font-weight: 800; letter-spacing: .4px;
+      margin: 8px 0 28px; text-transform: uppercase;
+    }
+    .sponsor-label { color: #aeb0c4; font-weight: 700; margin-bottom: 12px; }
+    .sponsor {
+      width: min(100%, 370px); min-height: 145px; border: 1px solid #38394b;
+      border-radius: 13px; background: linear-gradient(135deg,#08090d,#22232b);
+      display: grid; place-items: center; margin-bottom: 25px; padding: 20px;
+      text-align: center; color: #f3f3f5;
+    }
+    .sponsor strong { font-size: 27px; font-style: italic; letter-spacing: 1px; }
+    .sponsor span { display: block; color: #f05b70; font-size: 13px; margin-top: 7px; }
+    hr { border: 0; border-top: 1px solid #343544; margin: 24px 0 28px; }
+    h1 { font-size: clamp(24px, 5vw, 32px); margin: 0 0 10px; }
+    .desc { color: #b9bac8; line-height: 1.8; margin: 0 0 28px; }
+    label { display: block; font-weight: 750; margin-bottom: 12px; }
+    input {
+      width: 100%; min-height: 76px; border-radius: 15px;
+      border: 1px solid #393a4d; background: #1d1e2d;
+      color: white; padding: 18px; font-size: 18px; outline: none;
+    }
+    input:focus { border-color: #777baf; }
+    input::placeholder { color: #77798c; }
+    .count {
+      margin-top: 24px; padding: 18px; border: 1px solid #393a4d;
+      border-radius: 15px; background: #1d1e2d; color: #d6d6e2;
+      line-height: 1.7; min-height: 70px;
+    }
+    .note { color: #a7a8b7; line-height: 1.8; margin: 28px 0 20px; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+    button {
+      border: 0; border-radius: 10px; padding: 12px 16px;
+      background: #e95770; color: white; font-size: 15px; font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary { background: #303144; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .results { display: grid; gap: 9px; margin-top: 18px; }
+    .item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px; border: 1px solid #343548;
+      border-radius: 10px; background: #191a27; overflow-wrap: anywhere;
+    }
+    .item code { color: #e7e7ef; font-size: 14px; }
+    .item button { padding: 8px 11px; flex: 0 0 auto; }
+    .page-info { color: #b9bac8; align-self: center; font-size: 14px; }
+    .warning { color: #f1c6a0; font-size: 13px; line-height: 1.7; margin-top: 18px; }
+    .hidden { display: none; }
+    @media (max-width: 420px) {
+      body { padding-left: 14px; padding-right: 14px; }
+      .item { align-items: flex-start; }
+      .item code { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="credit">CREATED BY YOUR NAME</div>
+
+    <div class="sponsor-label">Sponsored by</div>
+    <div class="sponsor" aria-label="Sponsor area">
+      <div>
+        <strong>YOUR BRAND</strong>
+        <span>YOUR SPONSOR / WEBSITE</span>
+      </div>
+    </div>
+
+    <hr>
+
+    <h1>Protonmail ডট জেনারেটর</h1>
+    <p class="desc">
+      একটি নাম থেকে ডট (.) বসিয়ে সম্ভাব্য @protonmail.com ঠিকানার তালিকা তৈরি করুন।
+      প্রতি পৃষ্ঠায় ১০০টি করে ঠিকানা দেখাবে।
+    </p>
+
+    <label for="username">ইউজারনেম বা ইমেইল</label>
+    <input id="username" type="text" placeholder="yourname"
+           autocomplete="off" autocapitalize="none" spellcheck="false">
+
+    <div class="count" id="count">নাম লিখলে এখানে মোট সম্ভাব্য ঠিকানার সংখ্যা দেখাবে।</div>
+
+    <div id="generator" class="hidden">
+      <div class="controls">
+        <button id="prev" class="secondary" type="button">আগের পৃষ্ঠা</button>
+        <span class="page-info" id="pageInfo"></span>
+        <button id="next" type="button">পরের পৃষ্ঠা</button>
+      </div>
+      <div class="controls">
+        <button id="copyPage" class="secondary" type="button">এই পৃষ্ঠার সব কপি</button>
+      </div>
+      <div class="results" id="results"></div>
+    </div>
+
+    <p class="note">
+      প্রতিটি ঠিকানা আলাদা ফরম্যাটে দেখানো হয়। তাই ঠিকানাগুলো আগে থেকে তৈরি না থাকলে
+      বা Proton Mail-এ গ্রহণযোগ্য না হলে সেখানে ইমেইল আসবে না।
+    </p>
+    <p class="warning">
+      গুরুত্বপূর্ণ: এই টুল শুধু সম্ভাব্য লেখার ধরন তৈরি করে। কোনো ঠিকানার অস্তিত্ব,
+      খালি থাকা, অ্যাকাউন্টের মালিকানা বা ইনবক্স যাচাই করে না। Proton Mail-এর নিয়ম
+      অনুযায়ী ঠিকানা গ্রহণযোগ্য কি না, তা Proton-এর নিজস্ব সাইটে যাচাই করতে হবে।
+    </p>
+  </main>
+
+  <script>
+    const input = document.getElementById('username');
+    const countBox = document.getElementById('count');
+    const generator = document.getElementById('generator');
+    const results = document.getElementById('results');
+    const pageInfo = document.getElementById('pageInfo');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    const PAGE_SIZE = 100;
+    let currentPage = 0;
+    let cleanName = '';
+    let total = 0n;
+    let currentItems = [];
+
+    function getName() {
+      return input.value.trim().toLowerCase().replace(/\s+/g, '').replace(/\./g, '');
+    }
+
+    // Each bit decides whether a dot appears at a gap between two characters.
+    function makeAddress(name, pattern) {
+      let output = name[0] || '';
+      for (let i = 0; i < name.length - 1; i++) {
+        if ((pattern & (1n << BigInt(i))) !== 0n) output += '.';
+        output += name[i + 1];
+      }
+      return output + '@protonmail.com';
+    }
+
+    function render() {
+      results.innerHTML = '';
+      currentItems = [];
+      const start = BigInt(currentPage * PAGE_SIZE);
+      const end = total < start + BigInt(PAGE_SIZE) ? total : start + BigInt(PAGE_SIZE);
+
+      for (let i = start; i < end; i++) {
+        const address = makeAddress(cleanName, i);
+        currentItems.push(address);
+
+        const row = document.createElement('div');
+        row.className = 'item';
+        const code = document.createElement('code');
+        code.textContent = address;
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.textContent = 'কপি';
+        copy.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(address);
+            copy.textContent = 'কপি হয়েছে';
+            setTimeout(() => copy.textContent = 'কপি', 1200);
+          } catch {
+            alert('কপি করা যায়নি। ঠিকানাটি চেপে ধরে কপি করুন।');
+          }
+        });
+        row.append(code, copy);
+        results.appendChild(row);
+      }
+
+      const pages = Number((total + 99n) / 100n);
+      pageInfo.textContent = `পৃষ্ঠা ${currentPage + 1} / ${pages}`;
+      prev.disabled = currentPage === 0;
+      next.disabled = currentPage + 1 >= pages;
+    }
+
+    function update() {
+      cleanName = getName();
+      results.innerHTML = '';
+      currentItems = [];
+      if (!/^[a-z0-9]+$/.test(cleanName) || cleanName.length < 2) {
+        generator.classList.add('hidden');
+        countBox.textContent = 'কমপক্ষে ২টি ইংরেজি অক্ষর বা সংখ্যা লিখুন।';
+        return;
+      }
+      // Keep the tool responsive and avoid impractically huge lists.
+      if (cleanName.length > 20) {
+        generator.classList.add('hidden');
+        countBox.textContent = 'নামটি অনেক বড়। অনুগ্রহ করে ২০টি অক্ষর/সংখ্যার মধ্যে লিখুন।';
+        return;
+      }
+      total = 1n << BigInt(cleanName.length - 1);
+      currentPage = 0;
+      countBox.textContent = `মোট সম্ভাব্য ঠিকানা: ${total.toString()}টি`;
+      generator.classList.remove('hidden');
+      render();
+    }
+
+    input.addEventListener('input', update);
+    prev.addEventListener('click', () => { if (currentPage > 0) { currentPage--; render(); } });
+    next.addEventListener('click', () => {
+      if (BigInt(currentPage + 1) * 100n < total) { currentPage++; render(); }
+    });
+    document.getElementById('copyPage').addEventListener('click', async () => {
+      if (!currentItems.length) return;
+      try {
+        await navigator.clipboard.writeText(currentItems.join('\n'));
+        alert('এই পৃষ্ঠার ঠিকানাগুলো কপি হয়েছে।');
+      } catch {
+        alert('কপি করা যায়নি।');
+      }
+    });
+  </script>
+</body>
+</html>
